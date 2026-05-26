@@ -2,8 +2,6 @@ package retry
 
 import (
 	"context"
-	"math"
-	"math/rand"
 	"time"
 )
 
@@ -50,25 +48,30 @@ type retrierCore struct {
 
 // Delay implements DelayContext
 func (r *retrierCore) Delay() time.Duration {
-	return r.delay
+	_ = "STUB: not implemented"
+
+	// MaxJitter implements DelayContext
+	return *new(time.Duration)
 }
 
-// MaxJitter implements DelayContext
 func (r *retrierCore) MaxJitter() time.Duration {
-	return r.maxJitter
+	_ = "STUB: not implemented"
+	return *
+
+	// MaxBackOffN implements DelayContext
+	new(time.Duration)
 }
 
-// MaxBackOffN implements DelayContext
-func (r *retrierCore) MaxBackOffN() uint {
-	return r.maxBackOffN
-}
+func (r *retrierCore) MaxBackOffN() uint { _ = "STUB: not implemented"; return 0 }
 
 // MaxDelay implements DelayContext
 func (r *retrierCore) MaxDelay() time.Duration {
-	return r.maxDelay
+	_ = "STUB: not implemented"
+
+	// Retrier is for retry operations that return only an error.
+	return *new(time.Duration)
 }
 
-// Retrier is for retry operations that return only an error.
 type Retrier struct {
 	*retrierCore
 }
@@ -81,71 +84,32 @@ type RetrierWithData[T any] struct {
 // Option represents an option for retry.
 type Option func(*retrierCore)
 
-func newRetrieerCore(opts ...Option) *retrierCore {
-	core := &retrierCore{
-		attempts:         uint(10),
-		attemptsForError: make(map[error]uint),
-		delay:            100 * time.Millisecond,
-		maxJitter:        100 * time.Millisecond,
-		onRetry:          func(n uint, err error) {},
-		retryIf:          IsRecoverable,
-		delayType:        CombineDelay(BackOffDelay, RandomDelay),
-		lastErrorOnly:    false,
-		context:          context.Background(),
-		timer:            &timerImpl{},
-	}
-
-	for _, opt := range opts {
-		opt(core)
-	}
-
-	const maxBackOffN uint = 62
-	core.maxBackOffN = maxBackOffN
-	if core.delay < 0 {
-		core.delay = 0
-	} else if core.delay > 0 {
-		core.maxBackOffN = maxBackOffN - uint(math.Floor(math.Log2(float64(core.delay))))
-	}
-
-	return core
-}
+func newRetrieerCore(opts ...Option) *retrierCore { _ = "STUB: not implemented"; return nil }
 
 // New creates a new Retrier with the given options.
 // The returned Retrier can be safely reused across multiple retry operations.
-func New(opts ...Option) *Retrier {
-	return &Retrier{retrierCore: newRetrieerCore(opts...)}
-}
+func New(opts ...Option) *Retrier { _ = "STUB: not implemented"; return nil }
 
 // NewWithData creates a new RetrierWithData[T] with the given options.
 // The returned retrier can be safely reused across multiple retry operations.
-func NewWithData[T any](opts ...Option) *RetrierWithData[T] {
-	return &RetrierWithData[T]{retrierCore: newRetrieerCore(opts...)}
+func NewWithData[T any](opts ...Option) *RetrierWithData[T] { _ = "STUB: not implemented"; return nil }
+
+func emptyOption(r *retrierCore) {
+	_ = "STUB: not implemented"
+
+	// return the direct last error that came from the retried function
+	// default is false (return wrapped errors with everything)
+	return
 }
 
-func emptyOption(r *retrierCore) {}
-
-// return the direct last error that came from the retried function
-// default is false (return wrapped errors with everything)
-func LastErrorOnly(lastErrorOnly bool) Option {
-	return func(r *retrierCore) {
-		r.lastErrorOnly = lastErrorOnly
-	}
-}
+func LastErrorOnly(lastErrorOnly bool) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Attempts set count of retry. Setting to 0 will retry until the retried function succeeds.
 // default is 10
-func Attempts(attempts uint) Option {
-	return func(r *retrierCore) {
-		r.attempts = attempts
-	}
-}
+func Attempts(attempts uint) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // UntilSucceeded will retry until the retried function succeeds. Equivalent to setting Attempts(0).
-func UntilSucceeded() Option {
-	return func(r *retrierCore) {
-		r.attempts = 0
-	}
-}
+func UntilSucceeded() Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // AttemptsForError sets count of retry in case execution results in given `err`
 // Retries for the given `err` are also counted against total retries.
@@ -153,84 +117,49 @@ func UntilSucceeded() Option {
 //
 // added in 4.3.0
 func AttemptsForError(attempts uint, err error) Option {
-	return func(r *retrierCore) {
-		r.attemptsForError[err] = attempts
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
 
 // Delay set delay between retry
 // default is 100ms
-func Delay(delay time.Duration) Option {
-	return func(r *retrierCore) {
-		r.delay = delay
-	}
-}
+func Delay(delay time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // MaxDelay set maximum delay between retry
 // does not apply by default
-func MaxDelay(maxDelay time.Duration) Option {
-	return func(r *retrierCore) {
-		r.maxDelay = maxDelay
-	}
-}
+func MaxDelay(maxDelay time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // MaxJitter sets the maximum random Jitter between retries for RandomDelay
-func MaxJitter(maxJitter time.Duration) Option {
-	return func(r *retrierCore) {
-		r.maxJitter = maxJitter
-	}
-}
+func MaxJitter(maxJitter time.Duration) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // DelayType set type of the delay between retries
 // default is a combination of BackOffDelay and RandomDelay for exponential backoff with jitter
-func DelayType(delayType DelayTypeFunc) Option {
-	if delayType == nil {
-		return emptyOption
-	}
-	return func(r *retrierCore) {
-		r.delayType = delayType
-	}
-}
+func DelayType(delayType DelayTypeFunc) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // BackOffDelay is a DelayType which increases delay between consecutive retries
 func BackOffDelay(n uint, _ error, config DelayContext) time.Duration {
-	maxBackOffN := config.MaxBackOffN()
-	n--
-	if n > maxBackOffN {
-		n = maxBackOffN
-	}
-	return config.Delay() << n
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // FixedDelay is a DelayType which keeps delay the same through all iterations
 func FixedDelay(_ uint, _ error, config DelayContext) time.Duration {
-	return config.Delay()
+	_ = "STUB: not implemented"
+	return *
+
+	// RandomDelay is a DelayType which picks a random delay up to maxJitter
+	new(time.Duration)
 }
 
-// RandomDelay is a DelayType which picks a random delay up to maxJitter
 func RandomDelay(_ uint, _ error, config DelayContext) time.Duration {
-	maxJitter := config.MaxJitter()
-	if maxJitter == 0 {
-		return 0
-	}
-	return time.Duration(rand.Int63n(int64(maxJitter)))
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // CombineDelay is a DelayType the combines all of the specified delays into a new DelayTypeFunc
 func CombineDelay(delays ...DelayTypeFunc) DelayTypeFunc {
-	const maxInt64 = uint64(math.MaxInt64)
-
-	return func(n uint, err error, config DelayContext) time.Duration {
-		var total uint64
-		for _, delay := range delays {
-			total += uint64(delay(n, err, config))
-			if total > maxInt64 {
-				total = maxInt64
-			}
-		}
-
-		return time.Duration(total)
-	}
+	_ = "STUB: not implemented"
+	return *new(DelayTypeFunc)
 }
 
 // FullJitterBackoffDelay is a DelayTypeFunc that calculates delay using exponential backoff
@@ -238,29 +167,21 @@ func CombineDelay(delays ...DelayTypeFunc) DelayTypeFunc {
 // Formula: sleep = random_between(0, min(cap, base * 2^attempt))
 // It uses config.Delay as the base delay and config.MaxDelay as the cap.
 func FullJitterBackoffDelay(n uint, err error, config DelayContext) time.Duration {
+	_ = "STUB: not implemented"
 	// Calculate the exponential backoff ceiling for the current attempt
-	backoffCeiling := float64(config.Delay()) * math.Pow(2, float64(n))
-	currentCap := float64(config.MaxDelay())
-
-	// If MaxDelay is set and backoffCeiling exceeds it, cap at MaxDelay
-	if currentCap > 0 && backoffCeiling > currentCap {
-		backoffCeiling = currentCap
-	}
-
-	// Ensure backoffCeiling is at least 0
-	if backoffCeiling < 0 {
-		backoffCeiling = 0
-	}
-
-	// Add jitter: random value between 0 and backoffCeiling
-	// rand.Int63n panics if argument is <= 0
-	if backoffCeiling <= 0 {
-		return 0 // No delay if ceiling is zero or negative
-	}
-
-	jitter := rand.Int63n(int64(backoffCeiling)) // #nosec G404 -- Using math/rand is acceptable for non-security critical jitter.
-	return time.Duration(jitter)
+	return *new(time.Duration)
 }
+
+// If MaxDelay is set and backoffCeiling exceeds it, cap at MaxDelay
+
+// Ensure backoffCeiling is at least 0
+
+// Add jitter: random value between 0 and backoffCeiling
+// rand.Int63n panics if argument is <= 0
+
+// No delay if ceiling is zero or negative
+
+// #nosec G404 -- Using math/rand is acceptable for non-security critical jitter.
 
 // OnRetry function callback are called each retry
 //
@@ -275,14 +196,7 @@ func FullJitterBackoffDelay(n uint, err error, config DelayContext) time.Duratio
 //			return errors.New("some error")
 //		},
 //	)
-func OnRetry(onRetry OnRetryFunc) Option {
-	if onRetry == nil {
-		return emptyOption
-	}
-	return func(r *retrierCore) {
-		r.onRetry = onRetry
-	}
-}
+func OnRetry(onRetry OnRetryFunc) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // RetryIf controls whether a retry should be attempted after an error
 // (assuming there are any retry attempts remaining)
@@ -310,14 +224,7 @@ func OnRetry(onRetry OnRetryFunc) Option {
 //			return retry.Unrecoverable(errors.New("special error"))
 //		},
 //	)
-func RetryIf(retryIf RetryIfFunc) Option {
-	if retryIf == nil {
-		return emptyOption
-	}
-	return func(r *retrierCore) {
-		r.retryIf = retryIf
-	}
-}
+func RetryIf(retryIf RetryIfFunc) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // Context allow to set context of retry
 // default are Background context
@@ -334,11 +241,7 @@ func RetryIf(retryIf RetryIfFunc) Option {
 //			...
 //		},
 //	)
-func Context(ctx context.Context) Option {
-	return func(r *retrierCore) {
-		r.context = ctx
-	}
-}
+func Context(ctx context.Context) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WithTimer provides a way to swap out timer module implementations.
 // This primarily is useful for mocking/testing, where you may not want to explicitly wait for a set duration
@@ -358,11 +261,7 @@ func Context(ctx context.Context) Option {
 //	).Do(
 //	    func() error { ... },
 //	)
-func WithTimer(t Timer) Option {
-	return func(r *retrierCore) {
-		r.timer = t
-	}
-}
+func WithTimer(t Timer) Option { _ = "STUB: not implemented"; return *new(Option) }
 
 // WrapContextErrorWithLastError allows the context error to be returned wrapped with the last error that the
 // retried function returned. This is only applicable when Attempts is set to 0 to retry indefinitly and when
@@ -383,7 +282,6 @@ func WithTimer(t Timer) Option {
 //		},
 //	)
 func WrapContextErrorWithLastError(wrapContextErrorWithLastError bool) Option {
-	return func(r *retrierCore) {
-		r.wrapContextErrorWithLastError = wrapContextErrorWithLastError
-	}
+	_ = "STUB: not implemented"
+	return *new(Option)
 }
